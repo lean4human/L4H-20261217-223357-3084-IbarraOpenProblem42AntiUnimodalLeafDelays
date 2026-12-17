@@ -1,0 +1,114 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $T$ be a finite plane rooted tree, and let $f$ assign a positive integer delay to each leaf.",
+      "id": "finite-plane-rooted-trees-and-positive-delays",
+      "lean_fragment": "/-- The ordered branches below the root encode an arbitrary finite plane rooted tree. -/\nstructure Ibarra42PlaneTree where\n  branches : Ibarra42Forest Unit\n\nabbrev Ibarra42Positive := { d : ℕ // 0 < d }\n\nabbrev Ibarra42Delay (tree : Ibarra42PlaneTree) := Fin tree.branches.leafCount → Ibarra42Positive\n\nnoncomputable def Ibarra42Plucking (tree : Ibarra42PlaneTree) (delay : Ibarra42Delay tree) :\n    Polynomial ℕ :=\n  let forest := tree.branches.attachDelays fun i => (delay i).val - 1\n  Ibarra42WeightPolynomial (forest.weightsAux forest.edgeCount)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Suppose the delays, read from left to right, weakly decrease up to some leaf and weakly increase thereafter. Either endpoint may serve as the valley. For the root-only tree the delay sequence is empty.",
+      "id": "ordered-anti-unimodal-hypothesis",
+      "lean_fragment": "/-- Weak decrease to a valley and weak increase thereafter. Either endpoint is\nallowed. The root-only tree has an empty leaf sequence. -/\ndef Ibarra42AntiUnimodal {n : ℕ} (delay : Fin n → Ibarra42Positive) : Prop :=\n  n = 0 ∨ ∃ valley : Fin n,\n    (∀ i j : Fin n, i ≤ j → j ≤ valley → (delay j).val ≤ (delay i).val) ∧\n    (∀ i j : Fin n, valley ≤ i → i ≤ j → (delay i).val ≤ (delay j).val)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At a tree with at least one edge, sum over the leaves $v$ of delay one. For each such leaf, remove $v$ and its incident edge. Multiply the polynomial of the resulting delayed tree by $q^{r(T,v)}$, where $r(T,v)$ counts the edges strictly to the right of the path from $v$ to the root in the current plane tree.",
+      "id": "eligible-leaves-and-right-edge-weights",
+      "lean_fragment": "/-- List one move per eligible leaf, with its right-edge count. Right sibling\nforests along the path supply all edges strictly to the right of the path. -/\ndef Ibarra42Forest.plucks : Ibarra42Forest ℕ → List (ℕ × Ibarra42Forest ℕ)\n  | .nil => []\n  | .cons delay children siblings =>\n      (match children with\n        | .nil => if delay = 0 then [(siblings.edgeCount, siblings.tick)] else []\n        | .cons _ _ _ =>\n            children.plucks.map fun (power, remaining) =>\n              (power + siblings.edgeCount, .cons 0 remaining siblings.tick)) ++\n        (siblings.plucks.map fun (power, remaining) =>\n          (power, .cons delay.pred children.tick remaining))\ntermination_by structural forest => forest",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each surviving old leaf of delay $d$ receives delay $\\max(1,d-1)$. Each newly exposed leaf other than the root receives delay one.",
+      "id": "updates-after-a-pluck",
+      "lean_fragment": "/-- A stored label `d` denotes delay `d + 1`. Taking its predecessor decreases\nan actual delay by one with a minimum of one. -/\ndef Ibarra42Forest.tick : Ibarra42Forest ℕ → Ibarra42Forest ℕ\n  | .nil => .nil\n  | .cons delay children siblings => .cons delay.pred children.tick siblings.tick\n\n/-- List one move per eligible leaf, with its right-edge count. Right sibling\nforests along the path supply all edges strictly to the right of the path. -/\ndef Ibarra42Forest.plucks : Ibarra42Forest ℕ → List (ℕ × Ibarra42Forest ℕ)\n  | .nil => []\n  | .cons delay children siblings =>\n      (match children with\n        | .nil => if delay = 0 then [(siblings.edgeCount, siblings.tick)] else []\n        | .cons _ _ _ =>\n            children.plucks.map fun (power, remaining) =>\n              (power + siblings.edgeCount, .cons 0 remaining siblings.tick)) ++\n        (siblings.plucks.map fun (power, remaining) =>\n          (power, .cons delay.pred children.tick remaining))\ntermination_by structural forest => forest",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The root-only tree has polynomial $1$.",
+      "id": "root-only-base-case",
+      "lean_fragment": "/-- Each completed order contributes one exponent. Each move deletes one edge,\nso the initial edge count bounds the depth. The root-only tree contributes\nexponent zero. A nonempty forest with no move contributes an empty list. -/\ndef Ibarra42Forest.weightsAux : ℕ → Ibarra42Forest ℕ → List ℕ\n  | _, .nil => [0]\n  | 0, .cons _ _ _ => []\n  | remainingEdges + 1, forest@(.cons _ _ _) =>\n      forest.plucks.flatMap fun (power, remaining) =>\n        (Ibarra42Forest.weightsAux remainingEdges remaining).map (power + ·)\n\nnoncomputable def Ibarra42WeightPolynomial : List ℕ → Polynomial ℕ\n  | [] => 0\n  | power :: rest => Polynomial.monomial power 1 + Ibarra42WeightPolynomial rest",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If there are no eligible leaves, the empty sum is $0$. The zero polynomial is treated as unimodal.",
+      "id": "no-eligible-leaves-and-zero-polynomial",
+      "lean_fragment": "/-- Each completed order contributes one exponent. Each move deletes one edge,\nso the initial edge count bounds the depth. The root-only tree contributes\nexponent zero. A nonempty forest with no move contributes an empty list. -/\ndef Ibarra42Forest.weightsAux : ℕ → Ibarra42Forest ℕ → List ℕ\n  | _, .nil => [0]\n  | 0, .cons _ _ _ => []\n  | remainingEdges + 1, forest@(.cons _ _ _) =>\n      forest.plucks.flatMap fun (power, remaining) =>\n        (Ibarra42Forest.weightsAux remainingEdges remaining).map (power + ·)\n\nnoncomputable def Ibarra42WeightPolynomial : List ℕ → Polynomial ℕ\n  | [] => 0\n  | power :: rest => Polynomial.monomial power 1 + Ibarra42WeightPolynomial rest",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Must the delayed plucking polynomial $Q(T,f)$ be unimodal? In other words, must its coefficients, from the constant term through the degree, weakly increase to a peak and then weakly decrease?",
+      "id": "unimodality-question",
+      "lean_fragment": "/-- Weak increase to a peak and weak decrease thereafter, from degree zero\nthrough the natural degree. This treats the zero polynomial as unimodal. -/\ndef Ibarra42Unimodal (p : Polynomial ℕ) : Prop :=\n  ∃ peak ≤ p.natDegree,\n    (∀ i j, i ≤ j → j ≤ peak → p.coeff i ≤ p.coeff j) ∧\n    (∀ i j, peak ≤ i → i ≤ j → j ≤ p.natDegree → p.coeff j ≤ p.coeff i)\n\n/-- Ibarra, Landry, Montoya-Vega and Przytycki, Open Problem 4.2, p. 12. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (tree : Ibarra42PlaneTree) (delay : Ibarra42Delay tree),\n    Ibarra42AntiUnimodal delay → Ibarra42Unimodal (Ibarra42Plucking tree delay)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-7aa92d7f796a59c95125ae6e556b0b622dc49908",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target states the original question as a universal claim. The counterexample has eight edges and three leaves whose delays from left to right are one, one and three. At degrees ten, eleven and twelve its coefficients are eight, seven and eight. This drop followed by a rise rules out unimodality.",
+      "credit": "Dionne Ibarra, Alex Landry, Gabriel Montoya-Vega and Józef H. Przytycki posed Open Problem 4.2 and proved the result for stars with valley-shaped delays. The cited Trureturing theorem gives a Lean counterexample to the question for all finite plane rooted trees.",
+      "motivation": "A leaf can be removed only when its delay is one. Removing a leaf can expose a new one on a tree with longer branches. The authors showed that, on a star, valley-shaped delays make the coefficients rise to a peak and then fall, with ties allowed. They asked whether this holds for every finite rooted tree with a fixed order of branches.",
+      "statement": "Let $T$ be a finite plane rooted tree, and let $f$ assign a positive integer delay to each leaf. Suppose the delays, read from left to right, weakly decrease up to some leaf and weakly increase thereafter. Either endpoint may serve as the valley. For the root-only tree the delay sequence is empty.\n\nMust the delayed plucking polynomial $Q(T,f)$ be unimodal? In other words, must its coefficients, from the constant term through the degree, weakly increase to a peak and then weakly decrease?",
+      "title": "Ibarra et al.’s Open Problem 4.2 on anti-unimodal leaf delays"
+    },
+    "zh": {
+      "contribution": "Lean 目标把原问题写成一个全称命题。反例有八条边和三片叶子，叶子的延迟从左到右依次为一、一、三。十次项、十一次项和十二次项的系数依次为八、七、八。系数先下降又上升，因此整个系数序列不可能是单峰的。",
+      "credit": "Dionne Ibarra、Alex Landry、Gabriel Montoya-Vega 和 Józef H. Przytycki 提出了开放问题 4.2，并证明了延迟序列呈谷形时星形树上的结论。所引 Trureturing 定理用 Lean 验证了适用于这个一般问题的一个反例。",
+      "motivation": "只有延迟为一的叶子才可以摘去。在具有较长分支的树上，摘去一片叶子可能露出一片新叶子。作者证明，星形树的延迟序列若呈谷形，多项式的系数就先上升到峰值再下降，允许相邻系数相等。他们进一步问，这一结论对每棵分支顺序固定的有限有根树是否都成立。",
+      "statement": "设 $T$ 是有限平面有根树，$f$ 给每片叶子赋予一个正整数延迟。假设从左到右排列的延迟值先弱递减至某片叶子，再弱递增，且两端的叶子都可以作为谷底。对于只有根的树，延迟序列为空。\n\n带延迟的摘叶多项式 $Q(T,f)$ 是否必为单峰？也就是说，从常数项到最高次项的系数是否必先弱递增至某个峰值，再弱递减？",
+      "title": "Ibarra 等人的开放问题 4.2：反单峰叶延迟与摘叶多项式"
+    }
+  },
+  "repository": "lean4human/L4H-20261217-223357-3084-IbarraOpenProblem42AntiUnimodalLeafDelays",
+  "review_scope": {
+    "boundary_cases": "The empty leaf sequence is anti-unimodal for the root-only tree, which gives polynomial one. A single leaf, a constant sequence and a weakly monotone sequence can satisfy the valley condition. A nonempty tree with no delay-one leaf contributes zero. An incomplete plucking order also contributes zero. Zero has a single checked coefficient at natural degree zero. Coefficient tests include internal zeros and permit ties at the peak.",
+    "correspondence": {
+      "conclusion": "The frozen proposition asks whether every such polynomial is unimodal. The cited prior theorem gives a negative answer using consecutive coefficients eight, seven and eight at degrees ten, eleven and twelve.",
+      "correspondence": "A list of ordered branches at every vertex encodes the plane tree and its leaf order. Each forest node represents its incoming edge. Fin indexes exactly the leaves in that order. A recursive pluck counts right sibling forests along the path, deletes one node, and updates delays on the remaining forest. Expanding the recursion retains a monomial for every complete plucking order and keeps all multiplicities.",
+      "definitions": "The root-only tree has polynomial one. For each current non-root leaf at delay one, remove that leaf and its edge and weight the recursive term by the number of edges strictly to the right of its path to the root as an exponent of q. Each surviving old leaf's delay drops by one down to a minimum of one, and each newly exposed non-root leaf starts at one. The empty sum gives zero. Read delays from left to right and coefficients from degree zero through the natural degree.",
+      "hypotheses": "The tree is finite, plane and rooted. Every original leaf has a positive integer delay. The ordered sequence is weakly decreasing to a valley and weakly increasing thereafter, with endpoints and ties allowed. The root-only tree has an empty sequence.",
+      "reviewer": "site-review-XMRdtjt_GcBrMOeFm8dZxCuFizEwr98edZc2gkeWxBY",
+      "scope": "Entry 3084 applies to every finite plane rooted tree with arbitrary positive integer delays subject to anti-unimodality. Theorem 2.3 treats anti-unimodal delays on stars. Conjecture 4.1 and its Proposition 2.5 product formulation concern stars with values one or two in arbitrary order. The unnumbered investigation immediately after Conjecture 4.1 concerns star delays with values one, two or three. Example 3.1 and Proposition 3.2 concern the separate star family with two ones at each end of a block of fours.",
+      "source_statement": "Dionne Ibarra, Alex Landry, Gabriel Montoya-Vega and Józef H. Przytycki, Exploring Unimodality of the Plucking Polynomial with Delay Function, arXiv:2311.18059v1, 29 November 2023, Section 4, Open Problem 4.2, p. 12. Definition 1.1 and Definition 1.2 are on p. 2, Definition 1.7 and Example 1.8 on p. 4, and Section 2.1 with Theorem 2.3 on pp. 5–6. https://arxiv.org/pdf/2311.18059v1#page=12"
+    },
+    "dependencies": "The frozen target imports Mathlib.Algebra.Polynomial.Degree.Lemmas and defines the tree, plucking recurrence and coefficient test locally. The paper supplies the question and definitions. Trureturing's D5.S3.Combinatorics.PluckingPolynomial.IbarraOpenProblem42.result, at commit f756fd7a6fd9869b09ad875b9114a42b6a8d663d, supplies the prior Lean refutation. The separate proof of Conjecture 4.1 has its own star-only declaration, starPlucking_coeff_unimodal. https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S3/Combinatorics/PluckingPolynomial/IbarraOpenProblem42.lean#L139-L180 https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S3/Combinatorics/PluckingPolynomial/IbarraStarUnimodality.lean#L335-L351",
+    "domains": "Every finite plane rooted tree up to order-preserving rooted isomorphism, with all positive natural delays indexed by the left-to-right sequence of non-root leaves. There is no numerical cap on delays or structural bound on trees.",
+    "nonvacuity": "The eight-edge witness has root branches r–x–a and r–y–z, in that order, with branches z–u–b and z–v–c below z. Assign delays one, one and three from left to right to a, b and c. Taking the first leaf as the valley satisfies the hypothesis. Independent enumeration gives 57 complete orders and the same strict dip in three consecutive coefficients.",
+    "preparer": "site-publication-7aa92d7f796a59c95125ae6e556b0b622dc49908",
+    "reviewer": "site-review-XMRdtjt_GcBrMOeFm8dZxCuFizEwr98edZc2gkeWxBY",
+    "source_sha256": "85556a1d4be542eacef9b60142369c09c96bb550567ad30dbd7e13345b1b7c95",
+    "target_digest": "16db653d0c97459236eeede667effbf57323620eaa18142cbc36c0585da3c7ca"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Dionne Ibarra",
+      "Alex Landry",
+      "Gabriel Montoya-Vega",
+      "Józef H. Przytycki"
+    ],
+    "locator": "arXiv:2311.18059v1, Section 4, Open Problem 4.2, page 12",
+    "path": "README.md",
+    "prior_credit": "Dionne Ibarra, Alex Landry, Gabriel Montoya-Vega and Józef H. Przytycki posed Open Problem 4.2. Their Theorem 2.3 establishes unimodality for stars with anti-unimodal delays. Trureturing’s Lean refutation checks an eight-edge plane rooted tree whose left-to-right delays are one, one and three. Its coefficients at degrees ten, eleven and twelve are eight, seven and eight.",
+    "revision": "7aa92d7f796a59c95125ae6e556b0b622dc49908",
+    "sha256": "85556a1d4be542eacef9b60142369c09c96bb550567ad30dbd7e13345b1b7c95"
+  },
+  "source_digest": "85556a1d4be542eacef9b60142369c09c96bb550567ad30dbd7e13345b1b7c95",
+  "sources": {
+    "README.md": {
+      "sha256": "85556a1d4be542eacef9b60142369c09c96bb550567ad30dbd7e13345b1b7c95"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.Polynomial.Degree.Lemmas\n\n/-- A finite ordered forest in first-child, next-sibling form. Each node represents\nits incoming edge. The plane tree's root is implicit. -/\ninductive Ibarra42Forest (α : Type) where\n  | nil\n  | cons (label : α) (children siblings : Ibarra42Forest α)\n\ndef Ibarra42Forest.edgeCount : Ibarra42Forest α → ℕ\n  | .nil => 0\n  | .cons _ children siblings => children.edgeCount + siblings.edgeCount + 1\n\ndef Ibarra42Forest.isEmpty : Ibarra42Forest α → Bool\n  | .nil => true\n  | .cons _ _ _ => false\n\ndef Ibarra42Forest.leafCount : Ibarra42Forest α → ℕ\n  | .nil => 0\n  | .cons _ children siblings =>\n      children.leafCount + (if children.isEmpty then 1 else 0) + siblings.leafCount\n\n/-- Store leaf labels in their left-to-right order. Internal labels have value zero. -/\ndef Ibarra42Forest.attachDelays :\n    (forest : Ibarra42Forest Unit) → (Fin forest.leafCount → ℕ) → Ibarra42Forest ℕ\n  | .nil, _ => .nil\n  | .cons _ children siblings, delay =>\n      let headCount := children.leafCount + (if children.isEmpty then 1 else 0)\n      let storedDelay := if h : children.isEmpty then\n        delay ⟨0, by change 0 < headCount + siblings.leafCount; simp [headCount, h]⟩\n        else 0\n      .cons storedDelay\n        (children.attachDelays fun i => delay (Fin.castLE (by\n          change children.leafCount ≤ headCount + siblings.leafCount\n          dsimp [headCount]\n          omega) i))\n        (siblings.attachDelays fun i => delay (Fin.natAdd headCount i))\ntermination_by structural forest => forest\n\n/-- A stored label `d` denotes delay `d + 1`. Taking its predecessor decreases\nan actual delay by one with a minimum of one. -/\ndef Ibarra42Forest.tick : Ibarra42Forest ℕ → Ibarra42Forest ℕ\n  | .nil => .nil\n  | .cons delay children siblings => .cons delay.pred children.tick siblings.tick\n\n/-- List one move per eligible leaf, with its right-edge count. Right sibling\nforests along the path supply all edges strictly to the right of the path. -/\ndef Ibarra42Forest.plucks : Ibarra42Forest ℕ → List (ℕ × Ibarra42Forest ℕ)\n  | .nil => []\n  | .cons delay children siblings =>\n      (match children with\n        | .nil => if delay = 0 then [(siblings.edgeCount, siblings.tick)] else []\n        | .cons _ _ _ =>\n            children.plucks.map fun (power, remaining) =>\n              (power + siblings.edgeCount, .cons 0 remaining siblings.tick)) ++\n        (siblings.plucks.map fun (power, remaining) =>\n          (power, .cons delay.pred children.tick remaining))\ntermination_by structural forest => forest\n\n/-- Each completed order contributes one exponent. Each move deletes one edge,\nso the initial edge count bounds the depth. The root-only tree contributes\nexponent zero. A nonempty forest with no move contributes an empty list. -/\ndef Ibarra42Forest.weightsAux : ℕ → Ibarra42Forest ℕ → List ℕ\n  | _, .nil => [0]\n  | 0, .cons _ _ _ => []\n  | remainingEdges + 1, forest@(.cons _ _ _) =>\n      forest.plucks.flatMap fun (power, remaining) =>\n        (Ibarra42Forest.weightsAux remainingEdges remaining).map (power + ·)\n\nnoncomputable def Ibarra42WeightPolynomial : List ℕ → Polynomial ℕ\n  | [] => 0\n  | power :: rest => Polynomial.monomial power 1 + Ibarra42WeightPolynomial rest\n\n/-- The ordered branches below the root encode an arbitrary finite plane rooted tree. -/\nstructure Ibarra42PlaneTree where\n  branches : Ibarra42Forest Unit\n\nabbrev Ibarra42Positive := { d : ℕ // 0 < d }\n\nabbrev Ibarra42Delay (tree : Ibarra42PlaneTree) := Fin tree.branches.leafCount → Ibarra42Positive\n\nnoncomputable def Ibarra42Plucking (tree : Ibarra42PlaneTree) (delay : Ibarra42Delay tree) :\n    Polynomial ℕ :=\n  let forest := tree.branches.attachDelays fun i => (delay i).val - 1\n  Ibarra42WeightPolynomial (forest.weightsAux forest.edgeCount)\n\n/-- Weak decrease to a valley and weak increase thereafter. Either endpoint is\nallowed. The root-only tree has an empty leaf sequence. -/\ndef Ibarra42AntiUnimodal {n : ℕ} (delay : Fin n → Ibarra42Positive) : Prop :=\n  n = 0 ∨ ∃ valley : Fin n,\n    (∀ i j : Fin n, i ≤ j → j ≤ valley → (delay j).val ≤ (delay i).val) ∧\n    (∀ i j : Fin n, valley ≤ i → i ≤ j → (delay i).val ≤ (delay j).val)\n\n/-- Weak increase to a peak and weak decrease thereafter, from degree zero\nthrough the natural degree. This treats the zero polynomial as unimodal. -/\ndef Ibarra42Unimodal (p : Polynomial ℕ) : Prop :=\n  ∃ peak ≤ p.natDegree,\n    (∀ i j, i ≤ j → j ≤ peak → p.coeff i ≤ p.coeff j) ∧\n    (∀ i j, peak ≤ i → i ≤ j → j ≤ p.natDegree → p.coeff j ≤ p.coeff i)\n\n/-- Ibarra, Landry, Montoya-Vega and Przytycki, Open Problem 4.2, p. 12. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (tree : Ibarra42PlaneTree) (delay : Ibarra42Delay tree),\n    Ibarra42AntiUnimodal delay → Ibarra42Unimodal (Ibarra42Plucking tree delay)\n",
+    "state": "preparing",
+    "target_digest": "16db653d0c97459236eeede667effbf57323620eaa18142cbc36c0585da3c7ca"
+  },
+  "target_id": "proposition"
+}

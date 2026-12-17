@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The empty forest encodes the root-only tree and has no leaf indices. A one-edge tree has one leaf index.",
+      "clause": "finite-plane-rooted-trees-and-positive-delays",
+      "conclusion": "Recursive decomposition into ordered children represents every finite plane rooted tree up to order-preserving rooted isomorphism.",
+      "definitions": "An ordered forest of branches encodes the implicit root's children. Each node supplies its incoming edge. Leaf counts and branch offsets assign one positive delay to each leaf in left-to-right order.",
+      "dependencies": "FrozenTarget.lean lines 3–37 give the forest, leaf count and indexing, and lines 73–84 give the tree and delay domains.",
+      "hypotheses": "The recursive datatype gives finite trees with a fixed sibling order. The positive subtype requires each delay to exceed zero.",
+      "nonvacuity": "Arbitrary ordered branches can be represented, including both root branches and both subbranches below z in the eight-edge witness.",
+      "quantifiers": "The outer declaration quantifies over every plane tree and every delay assignment on its leaves.",
+      "scope_and_credit": "Definitions 1.1 and 1.7 supply the plane rooted tree and positive leaf delays. Both localizations quantify over finite plane rooted trees without a star or finite delay-range restriction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Tied delays and plateaus are allowed. The first or last leaf can serve as valley. The empty sequence satisfies the first disjunct.",
+      "clause": "ordered-anti-unimodal-hypothesis",
+      "conclusion": "The weak pairwise comparisons implement the same condition as unimodality of the negated sequence.",
+      "definitions": "For indices up to the valley the later delay is at most the earlier one. Starting at the valley the earlier delay is at most the later one.",
+      "dependencies": "Finite indices carry their usual linear order. The attachment function preserves that order.",
+      "hypotheses": "Comparisons use the left-to-right finite leaf order. The predicate is required of the initial assignment.",
+      "nonvacuity": "The witness delays one, one and three satisfy the predicate with valley at the first leaf.",
+      "quantifiers": "For a nonempty leaf sequence there exists a valley index. The two universal pairwise comparisons cover the indices on each side.",
+      "scope_and_credit": "Section 2.1, p. 5, gives the definition and the explicit weak inequalities. Both localizations preserve the same inequalities and endpoint convention.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The rightmost leaf has exponent zero. The root never appears as a candidate leaf.",
+      "clause": "eligible-leaves-and-right-edge-weights",
+      "conclusion": "The exponent sums all edges in right sibling forests along the current path to the root. Each such forest is disjoint from the path and from the other counted forests.",
+      "definitions": "The branch head is eligible exactly when it has no children and its stored delay is zero. It is then removed with its incoming edge. A pluck in a child forest adds the current right sibling forest's edge count. A pluck in a sibling forest keeps the exponent computed there.",
+      "dependencies": "FrozenTarget.lean lines 9–11 give edge counts, lines 45–57 list one-step moves and lines 59–84 accumulate exponents into a polynomial.",
+      "hypotheses": "The recurrence is used on a nonempty tree. Delay one is the eligibility condition for the current state.",
+      "nonvacuity": "The eight-edge witness starts with two eligible leaves. Example 1.8 also has an eligible leaf in a mixed-delay state and yields q cubed.",
+      "quantifiers": "Each recursive state lists one move for each eligible leaf and retains the multiplicities of different moves.",
+      "scope_and_credit": "Definition 1.2, p. 2, supplies the right-edge count and leaf-edge removal. Definition 1.7, p. 4, restricts the sum to delay-one leaves. Both localizations specify the current plane tree.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Old leaves with delay one stay at one. A node still having children continues to be internal. When the final edge is removed the implicit root is the base case.",
+      "clause": "updates-after-a-pluck",
+      "conclusion": "The two recursive branches implement exactly the update of Definition 1.7. Each old leaf still present has ticked once. Any exposed parent starts at actual delay one.",
+      "definitions": "Actual delay is stored as delay minus one. Taking the natural predecessor implements a drop by one with a floor of one. A retained parent has stored label zero after a child pluck and becomes eligible if its children are exhausted.",
+      "dependencies": "FrozenTarget.lean lines 22–37 initialize internal labels and lines 39–57 implement the delay updates.",
+      "hypotheses": "Store zero at every internal node initially. On a pluck, recurse through the affected branch and tick the unaffected surviving portions once.",
+      "nonvacuity": "In the witness, removal of a exposes x as a leaf, and the old delay at c drops from three to two on the first pluck.",
+      "quantifiers": "For every eligible removal, the update applies to all surviving old leaves and any newly exposed non-root leaf.",
+      "scope_and_credit": "Definition 1.7, p. 4, gives both delay rules. Both localizations carry the same floor formula and the same non-root rule.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty forest base case is reached even with no remaining fuel. The root itself is implicit.",
+      "clause": "root-only-base-case",
+      "conclusion": "The delayed polynomial of the root-only tree is the constant one, whose coefficient sequence is unimodal.",
+      "definitions": "The empty forest contributes a single exponent zero. Its monomial has coefficient one.",
+      "dependencies": "FrozenTarget.lean lines 59–71 give the base weight and monomial sum. Lines 81–84 start the recursion with the edge count.",
+      "hypotheses": "The base case applies whenever the current tree has no edges, including at the end of a complete plucking order.",
+      "nonvacuity": "Every complete order reaches this case. A single-edge tree with delay one reaches it after one pluck with exponent zero.",
+      "quantifiers": "There is one root-only tree shape and a unique empty delay assignment.",
+      "scope_and_credit": "Definitions 1.2 and 1.7 give the one-vertex initial value. The frozen source and both localizations state it explicitly.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Mixed delays allow a move when at least one leaf has delay one. A later blocked state may terminate some or all branches without any complete order.",
+      "clause": "no-eligible-leaves-and-zero-polynomial",
+      "conclusion": "A blocked branch contributes zero. If the entire polynomial is zero, peak zero verifies unimodality at the single checked coefficient.",
+      "definitions": "An empty move list yields an empty exponent list and polynomial zero. The coefficient definition uses natural degree zero for the zero polynomial.",
+      "dependencies": "FrozenTarget.lean lines 45–71 implement the empty list and sum. Lines 93–98 include the zero polynomial through the natural degree convention.",
+      "hypotheses": "If all current leaf delays exceed one, no first pluck can occur. The one-vertex tree is handled by its own base case.",
+      "nonvacuity": "An initial single leaf of delay two gives zero. Example 1.8 gives a nonzero polynomial even though some of its initial delays exceed one.",
+      "quantifiers": "Each nonempty recursive state with no eligible leaf has an empty one-step move list.",
+      "scope_and_credit": "The displayed sum in Definition 1.7, Example 1.8, and Section 2.1 on p. 6 jointly fix the intended reading of the source's phrase “for any leaf”. Both localizations say no eligible leaf and treat zero as unimodal.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The coefficient range starts at the constant term, so internal and initial zero coefficients are retained. The coefficient at degree twelve is positive, so all three witness coefficients are within the checked range. The peak can occur at either endpoint.",
+      "clause": "unimodality-question",
+      "conclusion": "The frozen proposition states the affirmative claim. The previous theorem proves its counterpart's negation. A peak at least eleven would force the coefficient at degree ten to be at most the coefficient at eleven. A peak below eleven would force the coefficient at twelve to be at most the coefficient at eleven. Both inequalities fail.",
+      "definitions": "The coefficient test imposes weak increase through the peak and weak decrease from that peak through the natural degree. A completed plucking order contributes a monomial at the sum of its right-edge counts.",
+      "dependencies": "FrozenTarget.lean lines 93–103 give the coefficient predicate and closed target. Upstream.lean lines 139–142 give the universal claim, lines 144–165 the witness and calculation, and lines 167–180 the refutation.",
+      "hypotheses": "The antecedent is the initial anti-unimodality predicate on positive leaf delays. Coefficients are natural numbers.",
+      "nonvacuity": "The witness has a first-leaf valley and coefficients eight, seven and eight at the specified degrees.",
+      "quantifiers": "The target universally quantifies over trees and their delays and asks for a natural peak for each polynomial under the valley hypothesis.",
+      "scope_and_credit": "Open Problem 4.2, p. 12, supplies the question. The bilingual prior-solution citation credits Trureturing for the negative answer in this scope. https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S3/Combinatorics/PluckingPolynomial/IbarraOpenProblem42.lean#L139-L180",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "502eeb00fd85f53419a618b89f8983eb6a8b7af18979af0cf330c19b4cf3a1ba",
+  "repository": "lean4human/L4H-20261217-223357-3084-IbarraOpenProblem42AntiUnimodalLeafDelays",
+  "reviewer_operation": "site-review-XMRdtjt_GcBrMOeFm8dZxCuFizEwr98edZc2gkeWxBY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The paper asks Open Problem 4.2 in Section 4 on p. 12. Its delay and tree vocabulary comes from Definitions 1.1, 1.2 and 1.7, and its two weak monotonicity conditions from Section 2.1. The extraction of the pinned arXiv PDF reproduces Original.txt byte for byte. Open Problem 4.2 is at extraction lines 638–639, Definition 1.2 at lines 83–97, Definition 1.7 and Example 1.8 at lines 171–199, the anti-unimodality definition at lines 251–265 and the star theorem at lines 270–281. Definition 1.2's leaf gloss is malformed in print. Its leaf deletion, example and right-edge description support the usual non-root leaves. In Definition 1.7, the displayed sum over delay-one leaves, Example 1.8's nonzero mixed-delay result and p. 6's explicit zero case resolve the phrase “for any leaf”. Every condition of the question and its referenced definitions is covered. Theorem 2.3 applies to anti-unimodal star delays, with the no-eligible-leaf case zero. Conjecture 4.1 and Proposition 2.5 cover arbitrary orders of star delays one or two. The following unnumbered question extends that star range to one, two or three. Example 3.1 and Proposition 3.2 concern stars with two ones on either side of a block of fours. The authors report failures for block lengths two through six and conjecture unimodality for lengths greater than six. The eight-edge witness is a non-star tree. The separate star theorem cited in Scope.md starts at line 336, and its proof runs through line 351, extending the abbreviated line range in Scope.md. The frozen README.md and lean/targets/proposition/Target.lean match their files at the pinned GitHub commit byte for byte. The embedded Lean in the administrative record and publication request equals the frozen target, and the target SHA-256 matches the review context. The English title, statement, source and assumptions equal the frozen manuscript and preview. The English and Simplified Chinese publication fields and reference localizations match the administrative record, including the four proposers, the paper's version, the locators and the prior-solution role. The administrative projection adds localized subject labels and its preview displays abbreviated references. Each language has three statement formulas and nine assumption formulas. The 24 existing KaTeX renders have exact matching source annotations, both HTML and MathML, and no render errors. The twelve English render files equal their Chinese counterparts byte for byte. Upstream.lean matches the pinned Trureturing raw file and Git blob 3fb448ec1ff7a6e4fa94bd92880229ba1e295477. Its exact declaration is D5.S3.Combinatorics.PluckingPolynomial.IbarraOpenProblem42.result at lines 168–180, with its documentation at line 167. Its claim, example and coefficients appear at lines 139–165. The source review independently enumerated the witness and verified the dip. Lean 4.35.0 accepted both the exact frozen target and the pinned upstream proof with Mathlib at 56a005855ea17e0b0958f73ec801ae140b0a1679. The recursive definitions and the two coefficient and delay predicates agree under renaming, with the same plucking computation after unfolding the upstream wrappers. Every proposal excerpt and Lean fragment is a contiguous verbatim substring of its corresponding frozen file. https://arxiv.org/pdf/2311.18059v1#page=12 https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S3/Combinatorics/PluckingPolynomial/IbarraOpenProblem42.lean#L139-L180 https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S3/Combinatorics/PluckingPolynomial/IbarraStarUnimodality.lean#L335-L351",
+  "source_digest": "85556a1d4be542eacef9b60142369c09c96bb550567ad30dbd7e13345b1b7c95",
+  "target_id": "proposition"
+}
