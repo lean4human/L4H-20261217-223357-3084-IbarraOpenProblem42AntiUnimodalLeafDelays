@@ -9,5 +9,36 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261217-223357-3084-IbarraOpenProblem42AntiUnimodalLeafDelays",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "16db653d0c97459236eeede667effbf57323620eaa18142cbc36c0585da3c7ca",
+      "source": {
+        "revision": "7aa92d7f796a59c95125ae6e556b0b622dc49908",
+        "path": "README.md",
+        "sha256": "85556a1d4be542eacef9b60142369c09c96bb550567ad30dbd7e13345b1b7c95",
+        "authors": [
+          "Dionne Ibarra",
+          "Alex Landry",
+          "Gabriel Montoya-Vega",
+          "Józef H. Przytycki"
+        ],
+        "locator": "arXiv:2311.18059v1, Section 4, Open Problem 4.2, page 12",
+        "prior_credit": "Dionne Ibarra, Alex Landry, Gabriel Montoya-Vega and Józef H. Przytycki posed Open Problem 4.2. Their Theorem 2.3 establishes unimodality for stars with anti-unimodal delays. Trureturing’s Lean refutation checks an eight-edge plane rooted tree whose left-to-right delays are one, one and three. Its coefficients at degrees ten, eleven and twelve are eight, seven and eight."
+      },
+      "reading": {
+        "en": {
+          "statement": "Let $T$ be a finite plane rooted tree, and let $f$ assign a positive integer delay to each leaf. Suppose the delays, read from left to right, weakly decrease up to some leaf and weakly increase thereafter. Either endpoint may serve as the valley. For the root-only tree the delay sequence is empty.\n\nMust the delayed plucking polynomial $Q(T,f)$ be unimodal? In other words, must its coefficients, from the constant term through the degree, weakly increase to a peak and then weakly decrease?",
+          "title": "Ibarra et al.’s Open Problem 4.2 on anti-unimodal leaf delays",
+          "value": "The question asks whether the anti-unimodal delay result for stars extends to every finite plane rooted tree. On a general tree, a pluck can expose a new leaf. The pinned counterexample has a valley at the first leaf and exhibits a strict dip in three consecutive coefficients."
+        },
+        "zh": {
+          "statement": "设 $T$ 是有限平面有根树，$f$ 给每片叶子赋予一个正整数延迟。假设从左到右排列的延迟值先弱递减至某片叶子，再弱递增，且两端的叶子都可以作为谷底。对于只有根的树，延迟序列为空。\n\n带延迟的摘叶多项式 $Q(T,f)$ 是否必为单峰？也就是说，从常数项到最高次项的系数是否必先弱递增至某个峰值，再弱递减？",
+          "title": "Ibarra 等人的开放问题 4.2：反单峰叶延迟与摘叶多项式",
+          "value": "这一问题考察星形树上关于反单峰延迟的结论能否推广到所有有限平面有根树。在一般树上，摘去一片叶子可能使另一个顶点成为新叶子。所引反例的延迟谷底位于第一片叶子，其多项式的三个连续系数出现严格的先降后升。"
+        }
+      }
+    }
+  }
 }
