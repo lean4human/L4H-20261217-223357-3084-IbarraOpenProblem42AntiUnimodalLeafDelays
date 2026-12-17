@@ -12,21 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "16db653d0c97459236eeede667effbf57323620eaa18142cbc36c0585da3c7ca",
-      "source": {
-        "revision": "7aa92d7f796a59c95125ae6e556b0b622dc49908",
-        "path": "README.md",
-        "sha256": "85556a1d4be542eacef9b60142369c09c96bb550567ad30dbd7e13345b1b7c95",
-        "authors": [
-          "Dionne Ibarra",
-          "Alex Landry",
-          "Gabriel Montoya-Vega",
-          "Józef H. Przytycki"
-        ],
-        "locator": "arXiv:2311.18059v1, Section 4, Open Problem 4.2, page 12",
-        "prior_credit": "Dionne Ibarra, Alex Landry, Gabriel Montoya-Vega and Józef H. Przytycki posed Open Problem 4.2. Their Theorem 2.3 establishes unimodality for stars with anti-unimodal delays. Trureturing’s Lean refutation checks an eight-edge plane rooted tree whose left-to-right delays are one, one and three. Its coefficients at degrees ten, eleven and twelve are eight, seven and eight."
-      },
       "reading": {
         "en": {
           "statement": "Let $T$ be a finite plane rooted tree, and let $f$ assign a positive integer delay to each leaf. Suppose the delays, read from left to right, weakly decrease up to some leaf and weakly increase thereafter. Either endpoint may serve as the valley. For the root-only tree the delay sequence is empty.\n\nMust the delayed plucking polynomial $Q(T,f)$ be unimodal? In other words, must its coefficients, from the constant term through the degree, weakly increase to a peak and then weakly decrease?",
@@ -38,7 +23,46 @@
           "title": "Ibarra 等人的开放问题 4.2：反单峰叶延迟与摘叶多项式",
           "value": "这一问题考察星形树上关于反单峰延迟的结论能否推广到所有有限平面有根树。在一般树上，摘去一片叶子可能使另一个顶点成为新叶子。所引反例的延迟谷底位于第一片叶子，其多项式的三个连续系数出现严格的先降后升。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "The empty leaf sequence is anti-unimodal for the root-only tree, which gives polynomial one. A single leaf, a constant sequence and a weakly monotone sequence can satisfy the valley condition. A nonempty tree with no delay-one leaf contributes zero. An incomplete plucking order also contributes zero. Zero has a single checked coefficient at natural degree zero. Coefficient tests include internal zeros and permit ties at the peak.",
+        "correspondence": {
+          "conclusion": "The frozen proposition asks whether every such polynomial is unimodal. The cited prior theorem gives a negative answer using consecutive coefficients eight, seven and eight at degrees ten, eleven and twelve.",
+          "correspondence": "A list of ordered branches at every vertex encodes the plane tree and its leaf order. Each forest node represents its incoming edge. Fin indexes exactly the leaves in that order. A recursive pluck counts right sibling forests along the path, deletes one node, and updates delays on the remaining forest. Expanding the recursion retains a monomial for every complete plucking order and keeps all multiplicities.",
+          "definitions": "The root-only tree has polynomial one. For each current non-root leaf at delay one, remove that leaf and its edge and weight the recursive term by the number of edges strictly to the right of its path to the root as an exponent of q. Each surviving old leaf's delay drops by one down to a minimum of one, and each newly exposed non-root leaf starts at one. The empty sum gives zero. Read delays from left to right and coefficients from degree zero through the natural degree.",
+          "hypotheses": "The tree is finite, plane and rooted. Every original leaf has a positive integer delay. The ordered sequence is weakly decreasing to a valley and weakly increasing thereafter, with endpoints and ties allowed. The root-only tree has an empty sequence.",
+          "reviewer": "site-review-XMRdtjt_GcBrMOeFm8dZxCuFizEwr98edZc2gkeWxBY",
+          "scope": "Entry 3084 applies to every finite plane rooted tree with arbitrary positive integer delays subject to anti-unimodality. Theorem 2.3 treats anti-unimodal delays on stars. Conjecture 4.1 and its Proposition 2.5 product formulation concern stars with values one or two in arbitrary order. The unnumbered investigation immediately after Conjecture 4.1 concerns star delays with values one, two or three. Example 3.1 and Proposition 3.2 concern the separate star family with two ones at each end of a block of fours.",
+          "source_statement": "Dionne Ibarra, Alex Landry, Gabriel Montoya-Vega and Józef H. Przytycki, Exploring Unimodality of the Plucking Polynomial with Delay Function, arXiv:2311.18059v1, 29 November 2023, Section 4, Open Problem 4.2, p. 12. Definition 1.1 and Definition 1.2 are on p. 2, Definition 1.7 and Example 1.8 on p. 4, and Section 2.1 with Theorem 2.3 on pp. 5–6. https://arxiv.org/pdf/2311.18059v1#page=12"
+        },
+        "dependencies": "The frozen target imports Mathlib.Algebra.Polynomial.Degree.Lemmas and defines the tree, plucking recurrence and coefficient test locally. The paper supplies the question and definitions. Trureturing's D5.S3.Combinatorics.PluckingPolynomial.IbarraOpenProblem42.result, at commit f756fd7a6fd9869b09ad875b9114a42b6a8d663d, supplies the prior Lean refutation. The separate proof of Conjecture 4.1 has its own star-only declaration, starPlucking_coeff_unimodal. https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S3/Combinatorics/PluckingPolynomial/IbarraOpenProblem42.lean#L139-L180 https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S3/Combinatorics/PluckingPolynomial/IbarraStarUnimodality.lean#L335-L351",
+        "domains": "Every finite plane rooted tree up to order-preserving rooted isomorphism, with all positive natural delays indexed by the left-to-right sequence of non-root leaves. There is no numerical cap on delays or structural bound on trees.",
+        "evidence": {
+          "audit_sha256": "77b12b3fd79a956fc903a3aa30028245c4baab6054fd241d87f6d74731493fca",
+          "owner_pull_request": 1,
+          "proposal_sha256": "502eeb00fd85f53419a618b89f8983eb6a8b7af18979af0cf330c19b4cf3a1ba"
+        },
+        "nonvacuity": "The eight-edge witness has root branches r–x–a and r–y–z, in that order, with branches z–u–b and z–v–c below z. Assign delays one, one and three from left to right to a, b and c. Taking the first leaf as the valley satisfies the hypothesis. Independent enumeration gives 57 complete orders and the same strict dip in three consecutive coefficients.",
+        "preparer": "site-publication-7aa92d7f796a59c95125ae6e556b0b622dc49908",
+        "reviewer": "site-review-XMRdtjt_GcBrMOeFm8dZxCuFizEwr98edZc2gkeWxBY",
+        "source_sha256": "85556a1d4be542eacef9b60142369c09c96bb550567ad30dbd7e13345b1b7c95",
+        "target_digest": "16db653d0c97459236eeede667effbf57323620eaa18142cbc36c0585da3c7ca"
+      },
+      "source": {
+        "authors": [
+          "Dionne Ibarra",
+          "Alex Landry",
+          "Gabriel Montoya-Vega",
+          "Józef H. Przytycki"
+        ],
+        "locator": "arXiv:2311.18059v1, Section 4, Open Problem 4.2, page 12",
+        "path": "README.md",
+        "prior_credit": "Dionne Ibarra, Alex Landry, Gabriel Montoya-Vega and Józef H. Przytycki posed Open Problem 4.2. Their Theorem 2.3 establishes unimodality for stars with anti-unimodal delays. Trureturing’s Lean refutation checks an eight-edge plane rooted tree whose left-to-right delays are one, one and three. Its coefficients at degrees ten, eleven and twelve are eight, seven and eight.",
+        "revision": "7aa92d7f796a59c95125ae6e556b0b622dc49908",
+        "sha256": "85556a1d4be542eacef9b60142369c09c96bb550567ad30dbd7e13345b1b7c95"
+      },
+      "state": "ready",
+      "target_digest": "16db653d0c97459236eeede667effbf57323620eaa18142cbc36c0585da3c7ca"
     }
   }
 }
